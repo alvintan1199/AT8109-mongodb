@@ -1,23 +1,34 @@
-const { MongoClient, ServerApiVersion } = require('mongodb');
+require('dotenv').config();
+const { MongoClient } = require('mongodb');
 
-let client = null;
+const MONGO_URI = process.env.MONGO_URI || mongodb+srv://root:rotiprata123@cluster0.tjtga.mongodb.net/
 
-async function connect(uri, dbname) {
-  if (client) {
-    return client.db(dbname);
+let db;
+let classesCol;
+let centersCol;
+let tagsCol;
+
+console.log("📂 db.js loaded");
+
+async function connectDB() {
+  try {
+    const client = new MongoClient(MONGO_URI);
+    await client.connect();
+    console.log("✅ Connected to MongoDB");
+
+    db = client.db();
+    classesCol = db.collection("classes");
+    centersCol = db.collection("centers");
+    tagsCol = db.collection("tags");
+
+  } catch (err) {
+    console.error("❌ DB Connection failed:", err.message);
+    process.exit(1);
   }
-
-  client = new MongoClient(uri, {
-    serverApi: {
-      version: ServerApiVersion.v1
-    },
-  });
-
-  await client.connect();
-  console.log('Connected to MongoDB');
- 
-  return client.db(dbname);
 }
 
-module.exports = { connect};
+function getClasses() { return classesCol; }
+function getCenters() { return centersCol; }
+function getTags() { return tagsCol; }
 
+module.exports = { connectDB, getClasses, getCenters, getTags };
